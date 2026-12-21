@@ -1,0 +1,10 @@
+import { bundle } from "@remotion/bundler";
+import { renderMedia, selectComposition } from "@remotion/renderer";
+import path from "node:path";
+const [a,b,scale="0.5",out]=process.argv.slice(2);
+const browserExecutable="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", chromiumOptions={gl:"swangle"};
+const serveUrl=await bundle({entryPoint:path.resolve("src/index.ts"),publicDir:path.resolve("public")});
+const composition=await selectComposition({serveUrl,id:"BridgeShort",browserExecutable,chromiumOptions});
+const t0=Date.now();
+await renderMedia({composition,serveUrl,codec:"h264",crf:18,outputLocation:out,frameRange:[+a,+b],scale:+scale,browserExecutable,chromiumOptions,concurrency:+(process.env.CONC||4),onProgress:(p)=>{ if(p.renderedFrames%25===0) console.log("PROGRESS",p.renderedFrames,((Date.now()-t0)/1000).toFixed(0)+"s"); },timeoutInMilliseconds:240000,muted:true});
+console.log("done",(Date.now()-t0)/1000,"s for",+b-+a+1,"frames");
